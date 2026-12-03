@@ -113,7 +113,9 @@ test('插件页顺序：「关于」在「为什么默认只放这几个」之�
 })
 
 test('页签选中态不许拿正文墨色当底色（2026-10-25 深色主题下白块，浅色主题下黑块）', async () => {
-  const src = await readFile(CLIENT, 'utf8')
+  // 2026-12-03：CSS 从 client.js 外置到 lib/ui/section.css（由观测台 /section.css 路由提供），
+  // 这四条断言跟着改扫样式表——它们盯的全是 CSS，不是 JSX。
+  const src = await readFile(join(HERE, '..', 'lib', 'ui', 'section.css'), 'utf8')
   // brand-primary 其实是「正文墨色」：浅色主题 #0f1115（近黑），深色主题 #f9fafb（近白）。
   // 拿它当选中底色，就是一个跟主题反着来的大色块。所以：①不许写死 #fff；②不许拿它铺底。
   assert.ok(!/\.tab\.on\{[^}]*color:#fff/.test(src), '选中页签的字色不能写死 #fff')

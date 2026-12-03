@@ -20,7 +20,7 @@ import { Readable } from 'node:stream'
 
 import { normalizeConfig, dateKey, loadConfig } from '../lib/core/settings.js'
 import { appendEvent, readEvents, writeConfig } from '../lib/core/store.js'
-import { sleepPath, writeSleep, readSleep } from '../lib/life/schedule/sleep.js'
+import { writeSleep, readSleep } from '../lib/life/schedule/sleep.js'
 import { startScheduler } from '../lib/life/schedule/scheduler.js'
 import { readReplyBox } from '../lib/life/replybox.js'
 import { registerObserve } from '../lib/ui/observe.js'

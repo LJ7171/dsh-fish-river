@@ -15,7 +15,7 @@ import { writeConfig } from '../lib/core/store.js'
 import { startScheduler } from '../lib/life/schedule/scheduler.js'
 import { postComment, scanIfAwake } from '../lib/platforms/bili/comment.js'
 import {
-  advance, armRoll, blankState, diceOpen, commentOpen, dueRolls, markAct, markBlocked, rollSegment,
+  advance, blankState, diceOpen, commentOpen, dueRolls, markAct, markBlocked, rollSegment,
   inActiveWindow, nextActiveStart, noteWeixin, readDailySpent, readSleep, sleepEnabled, writeSleep,
 } from '../lib/life/schedule/sleep.js'
 import { appendEvent } from '../lib/core/store.js'

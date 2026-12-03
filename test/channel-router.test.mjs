@@ -11,7 +11,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { createRouter, buildPrompt, splitBubbles, bubbleGapMs, bubbleSplitOn, casualPunctuationOn, casualizePunctuation, BUBBLE_MAX, BUBBLE_GAP_MIN_MS, BUBBLE_GAP_MAX_MS, INBOUND_TEXT_MAX, PROMPT_MAX_CHARS } from '../lib/channels/router.js'
+import { createRouter, buildPrompt, splitBubbles, bubbleGapMs, bubbleSplitOn, casualPunctuationOn, casualizePunctuation, BUBBLE_MAX, BUBBLE_GAP_MIN_MS, BUBBLE_GAP_MAX_MS, PROMPT_MAX_CHARS } from '../lib/channels/router.js'
 import { createJournal } from '../lib/mind/journal.js'
 import { createPeople } from '../lib/mind/people.js'
 import { appendEvent, readEvents } from '../lib/core/store.js'

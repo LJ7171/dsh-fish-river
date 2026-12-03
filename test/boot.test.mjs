@@ -12,8 +12,8 @@ import { startScheduler, wakeNow, wakeTimeLine, shouldLogSkip } from '../lib/lif
 import { rememberKnownTools } from '../lib/ops/dev/restrict.js'
 import { dateKey } from '../lib/core/settings.js'
 import { writeSelfDoc } from '../lib/mind/selfdoc.js'
-import { clearWakeSection, getWakeSection } from '../lib/mind/identity.js'
-import { WAKE_TRIGGER, OUTING_TRIGGER } from '../lib/life/schedule/wakeconst.js'
+import { getWakeSection } from '../lib/mind/identity.js'
+import { OUTING_TRIGGER } from '../lib/life/schedule/wakeconst.js'
 import { logFile, logLine } from '../lib/core/log.js'
 
 async function withRoot(fn) {

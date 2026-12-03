@@ -16,7 +16,7 @@ import path from 'node:path'
 
 import {
   evaluateSocialGate, socialOpenAt, lastRefutedAt, daysAlive, gateBrief, speakAllowed, formatGate,
-  SOCIAL_STANCE_MIN, SOCIAL_QUIET_DAYS, SOCIAL_LIVE_DAYS,
+  SOCIAL_STANCE_MIN, SOCIAL_LIVE_DAYS,
 } from '../lib/life/social/socialgate.js'
 import { deriveSelf, SOCIAL_OPEN_PREFIX, DAY_MS } from '../lib/mind/derive.js'
 import { appendEvent, readEvents } from '../lib/core/store.js'

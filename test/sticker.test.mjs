@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import {
-  addSticker, saveOwnerSticker, keepSticker, updateSticker, removeSticker,
+  addSticker, keepSticker, updateSticker, removeSticker,
   pageStickers, readStickerImage, registerKeepSticker, registerFindSticker,
   findStickers, stickerPath, STICKER_PAGE,
 } from '../lib/house/sticker.js'

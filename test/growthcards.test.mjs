@@ -9,7 +9,6 @@ import { join } from 'node:path'
 
 import { normalizeConfig, dateKey } from '../lib/core/settings.js'
 import { appendEvent, writeConfig } from '../lib/core/store.js'
-import { readDailySpent } from '../lib/life/schedule/sleep.js'
 import {
   blankCards, readCards, writeCards, quotaProgress, recordMilestones,
   canPush, queueCard, dayFinished, CARD_GAP_MS,

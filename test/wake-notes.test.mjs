@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { appendEvent, readEvents } from '../lib/core/store.js'
+import { appendEvent } from '../lib/core/store.js'
 import { collectWakeNotes, markWakeNotesRead } from '../lib/talk/wakeNotes.js'
 
 async function root() {

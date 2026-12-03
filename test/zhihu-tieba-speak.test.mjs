@@ -19,7 +19,7 @@ import {
   parseAct,
 } from '../lib/core/acts.js'
 import { postAnswer, postComment as postZhihuComment, postReply as postZhihuReply, scanIfAwake as scanZhihuIfAwake, scanReplies as scanZhihuReplies, renderReplies as renderZhihuReplies } from '../lib/platforms/zhihu/comment.js'
-import { postComment as postTiebaComment, postReply as postTiebaReply, scanIfAwake as scanTiebaIfAwake, renderReplies as renderTiebaReplies } from '../lib/platforms/tieba/comment.js'
+import { postReply as postTiebaReply, scanIfAwake as scanTiebaIfAwake, renderReplies as renderTiebaReplies } from '../lib/platforms/tieba/comment.js'
 import { zhihuSpeakOnce, registerZhihuSpeak, noteZhihuSpeak } from '../lib/platforms/zhihu/speak.js'
 import { tiebaSpeakOnce, registerTiebaSpeak, noteTiebaSpeak } from '../lib/platforms/tieba/speak.js'
 import { renderSelfDoc } from '../lib/mind/selfdoc.js'

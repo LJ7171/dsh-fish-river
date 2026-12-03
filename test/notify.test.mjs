@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { snippet, shouldNotify, readPending, markShown, lastUtteranceToday } from '../lib/talk/notify.js'
-import { appendEvent, writeConfig } from '../lib/core/store.js'
+import { appendEvent } from '../lib/core/store.js'
 import { loadConfig, updateConfig } from '../lib/core/settings.js'
 
 async function fixture() {

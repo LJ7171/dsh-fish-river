@@ -13,7 +13,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, stat, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, dirname } from 'node:path'
+import { join } from 'node:path'
 
 import { planMove, moveRoot, moveStatus } from '../lib/ops/maintenance/move.js'
 import { readLocationSync, invalidateLocation, locationFile, defaultRoot } from '../lib/core/locate.js'

@@ -19,7 +19,7 @@ import {
   gatherDouyin,
   loadDouyin,
 } from '../lib/platforms/douyin/douyinbrowse.js'
-import { appendEvent, readEvents } from '../lib/core/store.js'
+import { readEvents } from '../lib/core/store.js'
 
 async function tmpRoot() {
   return fs.mkdtemp(path.join(os.tmpdir(), 'fish-dy-'))

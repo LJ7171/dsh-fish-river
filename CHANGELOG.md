@@ -1,3 +1,67 @@
+## 0.1.158 — 2026-12-03
+
+- **死代码清理**（零依赖临时扫描脚本全仓普查 + 逐个人工核实，脚本用完即删）：
+  - 删掉三个彻底无引用的导出函数：`lib/core/log.js` 的 `flushAllLogs`（进程退出的
+    落盘钩子已内联同一逻辑）、`packages/dsh-fish-river-douyin/index.js` 的
+    `openScript` / `sendScript`（被 AGENTS §16 的「DOM + 真实鼠标事件」方案取代的
+    注入脚本遗留）、`lib/life/keepsake.js` 的 `keepsakesOfTrip`（唯一引用是观测台
+    一行未用 import，级联死亡）、`lib/life/schedule/sleep.js` 的 `armRoll`
+    （同上，唯一引用是 sleep.test 一行未用 import）。
+  - 删掉约 30 处「import 了但从未使用」：`lib/index.js`（store 的三个）、
+    `scheduler.js` 的一批刷站/风控遗留（diceOpen / createClient / gather /
+    browseCountToday / recordBrowse / gatherDouyin / douyinCountToday /
+    fetchZhihuMaterial / fetchTiebaMaterial / pace / riskState / browsePlan /
+    noteRisk / isRiskCode / zhihuLookMeta / tiebaLookMeta / WAKE_TRIGGER——素材
+    抓取与风控早已搬去 schedulerLook / look.js）、possess.js、observe.js、
+    selfdoc.js、selfcheck.js、tieba/client.js、cardCatalog.js、inbox.js 以及
+    19 个测试文件里的未用 import。
+  - **刻意不动的**：仅被测试引用的钩子（`resetRisk` / `clearModelCache` /
+    `clearStabilityCache` / `resetIdentityCache` 等——测试隔离靠它们）；`lib/vendor/`
+    整个目录（第三方原样引入）；「导出了但只在文件内部用」的常量与函数
+    （那是多余的 export 关键字，不是死代码，本轮不动以免无谓 churn）。
+  - 教训记录：普查脚本第一版用「分号」当 import 语句边界——本仓库多数文件
+    不写分号，会把几百行真实代码吃进「import 里」，造出一堆假死代码；改按
+    「import ... from '...' 到行尾」逐条匹配后才可信。即便如此，候选仍然
+    一个一个对过 grep 与调用点才动手，scheduler.js 的唤醒链路差点被
+    `ROLL_CHANNELS` / `pick` / `markPushed`（v2 误报、v3 已排除）误伤，
+    靠 wake-spacing / outing-choice / routes 的行为测试当场拦下。
+- `node --test` 1702 用例，1693 过、9 失败——与本轮改动前完全相同的本机环境集合
+  （weixin / selfupdate / outreach / replybox / channel-router 的 POSIX 路径断言），
+  零回归。
+
+## 0.1.157 — 2026-12-03
+
+- **事件流派生加进程内 fold 检查点**（`lib/mind/derive.js`）。`deriveSelf` 拆成
+  `foldEvents`（主循环，审计确认不碰 `now`）+ `finishModel`（疤/回声/显著性/阶段门，
+  依赖 now 与追溯语义，每次现算）两段；`modelOf` 在外层按天缓存之下多一层检查点：
+  事件流只追加时，新事件来了只 fold 新后缀，不重 fold 全部旧事件。`react:` meta 的
+  「后者覆盖」表与显著性语料（`herTexts` + 两张倒排索引）一并挪进 fold——与原构建
+  逐元素同序同内容。三条安全边界（前缀指纹含前缀字数、后缀含 reject 类 meta、
+  后缀排序键不单调）任一不满足就全量重算；fold 半途抛错弃用该检查点。
+  对外签名不变：`deriveSelf` 直调（249 处调用点、全部既有测试）行为逐字节一致。
+  新增 `test/derive-checkpoint.test.mjs` 八条等价性质断言（逐条喂入 = 全量、
+  reject 回退、清空后一致、回填乱序回退、隔离带在增量路径成立、迟到 react、
+  开闸翻转、逐步一致）。
+  **基准的诚实结论**（`tools/bench-events.mjs`，随机汉字串的最不利分布）：
+  20k 条事件：readEvents 冷读 67.1ms、全量 deriveSelf ≈ 24.0s、增量 modelOf ≈ 22.7s/条；
+  50k 条：冷读 159.4ms、全量 ≈ 140.2s、增量 ≈ 135.3s/条。检查点省掉的 fold + 语料
+  重建只占 4–6%，大头是 `finishModel` 每次现算的显著性评分与 tensions（每个 active
+  判断都要对全语料过一遍倒排候选；dfCap 随语料规模变，缓存会分叉，语义上不可缓存）。
+  要把「追加一条」的成本真正降下来，得动 finish 的口径（那是产品级讨论），或接受
+  真实中文聊天的高频字大量撞上 dfCap 被剪掉、实际耗时远低于这个最坏分布的事实。
+- **设置页样式外置**：`lib/client.js` 里近 90 行 CSS 数组搬到 `lib/ui/section.css`，
+  由观测台新路由 `GET /dsh-fish-river/section.css` 同源提供；客户端 `useStyleOnce`
+  先 fetch 再挂 `<link>`，路由不在时降级成无样式渲染、不报错。
+  `test/ui.test.mjs` 那条「选中态底色」断言跟着改扫样式表。
+- **设置页分节**：`FishSection` 里 12 个页签各插入分节横幅（`const xxxPage` 声明
+  形式不动——`test/client.test.mjs` 有十几处按源码结构做的断言）。
+- **README 版本信息去重**：删掉手抄的「当前版本 0.1.46」段落（实际已 0.1.156），
+  版本与更新只看 CHANGELOG 与 GitHub Releases；删掉过期的静态 tests 徽章
+  （写着 1322，实际基线 1694）。
+- `node --test` 全绿（1694 基线 + 新增 8 条）。本机（Windows）既有 9 条环境性失败
+  （weixin/selfupdate/outreach/replybox/channel-router 的路径分隔符与临时目录清理，
+  干净树同样红，与本次改动无关，CI Linux 不受影响）。
+
 ## 0.1.156 — 2026-11-28
 
 - 修贴吧回楼中楼没有编号：回复盒提示只写「帖 <tid>」，没带那条回复的 `rpid`，

@@ -14,7 +14,7 @@ import { formatTiebaComment, formatTiebaThread } from '../lib/core/acts.js'
 import { postComment, postReply } from '../lib/platforms/tieba/comment.js'
 import { resetSpeakRisk } from '../lib/platforms/common/writeRisk.js'
 import {
-  SIGN_SECRET, addThreadPost, bdussFromBody, cookieFromSetCookie, parseJsonp, pickCookie, postsFrom,
+  SIGN_SECRET, addThreadPost, bdussFromBody, cookieFromSetCookie, parseJsonp, postsFrom,
   extractPostImages, renderMaterial, signParams, threadsFrom, fetchTiebaMaterial, createQr, pollQr, readAuth,
   savePastedCookie, tiebaStatus,
 } from '../lib/platforms/tieba/client.js'

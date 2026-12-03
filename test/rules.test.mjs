@@ -9,7 +9,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { RULES, LAYERS, promptBans, rulesByLayer, ruleById } from '../lib/mind/rules.js'
+import { LAYERS, promptBans, rulesByLayer, ruleById } from '../lib/mind/rules.js'
 import { personaLine, HARD_BANS } from '../lib/mind/persona.js'
 import { deriveSelf } from '../lib/mind/derive.js'
 import {

@@ -22,7 +22,6 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { randomUUID } from 'node:crypto'
 
 /** 抖音网页版的私信页。改版之后先改这里。 */
 export const CHAT_URL = 'https://www.douyin.com/chat'
@@ -182,54 +181,6 @@ export function readScript() {
       .map((s) => s.trim())
       .filter((s) => s && !junk.test(s) && !time.test(s) && s !== '​')
     return JSON.stringify({ ok: true, lines: lines.slice(-60) })
-  })()`
-}
-
-/** 打开某个会话。抖音没有稳定的「跳转 URL」，只能点列表项。 */
-export function openScript(conversationId, name) {
-  const S = SELECTORS
-  return `(() => {
-    const S = ${JSON.stringify(S)}
-    const want = ${JSON.stringify(String(conversationId ?? ''))}
-    const wantName = ${JSON.stringify(String(name ?? ''))}
-    const qa = (root, sel) => { try { return Array.from(root.querySelectorAll(sel)) } catch { return [] } }
-    const items = qa(document, S.conversationItem)
-    const hit = items.find((el) => {
-      const idEl = el.querySelector(S.conversationId)
-      const id = idEl ? (idEl.getAttribute('data-id') || idEl.getAttribute('data-conversation-id') || '') : ''
-      if (want && id === want) return true
-      if (wantName && (el.textContent || '').includes(wantName)) return true
-      return false
-    })
-    if (!hit) return JSON.stringify({ ok: false, why: 'conversation-not-found' })
-    hit.click()
-    return JSON.stringify({ ok: true })
-  })()`
-}
-
-/** 发送：写入输入框 + 点发送。用 InputEvent 而不是直接改 textContent，React 才认。 */
-export function sendScript(text) {
-  const S = SELECTORS
-  return `(() => {
-    const S = ${JSON.stringify(S)}
-    const text = ${JSON.stringify(String(text ?? ''))}
-    const q = (root, sel) => { try { return root.querySelector(sel) } catch { return null } }
-    const input = q(document, S.input)
-    if (!input) return JSON.stringify({ ok: false, why: 'no-input' })
-    input.focus()
-    if (input.tagName === 'TEXTAREA' || input.tagName === 'INPUT') {
-      const proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
-      const setter = Object.getOwnPropertyDescriptor(proto, 'value').set
-      setter.call(input, text)
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-    } else {
-      input.textContent = text
-      input.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true, data: text, inputType: 'insertText' }))
-    }
-    const btn = q(document, S.sendButton)
-    if (btn) { btn.click(); return JSON.stringify({ ok: true, via: 'button' }) }
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }))
-    return JSON.stringify({ ok: true, via: 'enter' })
   })()`
 }
 
