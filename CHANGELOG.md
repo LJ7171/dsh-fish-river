@@ -1,3 +1,20 @@
+## 0.1.160 — 2026-12-04
+
+- **修「立刻扫回复」的回执：扫到了却只显示「已经递给她了（N 条）」**。`lib/client.js`
+  原来的分支顺序是 `pushed > 0` → `added > 0` → 「没有新的回复」，于是「扫到了、她也醒着、
+  当场递走」这条最常见的情况永远走第一支：用户最想知道的「扫到几条」不出现；而且那个 N 是
+  `collectReplyBatch` 一次取走**所有平台**盒子的合计（点 B 站那一路会看到含知乎/贴吧旧回复的数）。
+  现在改成以「扫到 N 条回复」为主语（N 取 `total`），后面再补这一路的处理方式：
+  她醒着已递 / 先攒着 / 这些之前扫到过。
+- 后端配套：`deliverAwakeReplyBatch` 新增 `pushedByPlatform`（按平台拆开的递送数），
+  `manualScanReplies` 据此返回 `pushedHere`（这一路自己递了几条），`/reply-scan` 原样透传。
+  `pushed` 的语义没变（全平台合计），只是回执不再拿它当这一路的数字。
+- 测试：`reply-scan` 钉住 `/reply-scan` 透传 `total / pushed / pushedHere`；`reply-delivery`
+  新增「一次递多个平台时按平台拆开」；`client.test` 新增结构断言——回执主分支必须以 `total`
+  为判据、不许被 `pushed` 抢先、递送数必须取 `pushedHere`、三种收尾都要在。
+- `node --test` 1705 用例（+2），1693 过；12 失败中 10 条是本机既有（POSIX 路径 / 权限位 /
+  Windows 并发 rename），2 条计时抖动（`channel-router:735`、`channel-router:960`）安静单跑通过。
+
 ## 0.1.159 — 2026-12-04
 
 - **修「发评论时在最前面 @ 你」关掉没效果**。`lib/client.js` 加载配置那段把 comment 组的

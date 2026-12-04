@@ -111,6 +111,37 @@ test('她醒着：立刻开一轮递过去，盒子清空、写已递标记、�
   })
 })
 
+test('pushedByPlatform：一次递多个平台时按平台拆开，这一路的回执用得上（2026-12-04）', async () => {
+  // 现场：设置页「立刻扫回复」显示「已经递给她了（N 条）」，而这个 N 是
+  // collectReplyBatch 把**所有平台**盒子一次取走的合计。用户点 B 站那一路，
+  // 却看到含知乎/贴吧旧回复的数字。这里钉住「按平台拆开」这个前提。
+  await withRoot(async (root) => {
+    const now = Date.now()
+    await writeSleep(root, awakeState(now))
+    // B 站 2 条 + 知乎 1 条（cfg 里两个平台都开着）
+    await addReplies(root, [
+      { rpid: 3001, bvid: 'BV1', user: '甲', text: 'B 站第一条' },
+      { rpid: 3002, bvid: 'BV1', user: '乙', text: 'B 站第二条' },
+    ])
+    await addReplies(root, [{ id: 'z1', rpid: 'z1', text: '知乎那条' }], { file: 'zhihu-reply-box.json' })
+    const { ctx } = fakeCtx()
+
+    // 知乎评论得开着（sourcesOf 只收 enabled 的平台），这里单独造一份 cfg。
+    const both = normalizeConfig({
+      comment: { enabled: true, scanEveryMin: 30 },
+      zhihu: { comment: { enabled: true } },
+      browse: { enabled: false, images: { enabled: false } },
+      zhihuImages: { enabled: false },
+    })
+    both.zhihu.images = { enabled: false }
+
+    const r = await deliverAwakeReplyBatch(ctx, root, { config: both, now, sessionId: 's-test', log: () => {} })
+    assert.equal(r.ok, true)
+    assert.equal(r.pushed, 3, '合计还是全部平台的总数')
+    assert.deepEqual(r.pushedByPlatform, { bili: 2, zhihu: 1 }, '要能按平台拆开')
+  })
+})
+
 test('她睡着：盒子原样留着，不开轮', async () => {
   await withRoot(async (root) => {
     const now = Date.now()

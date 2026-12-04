@@ -756,3 +756,28 @@ test('「立刻扫回复」按钮在三个平台的间隔选择与回话开关�
   assert.ok(src.includes("'不用等下一次到点（也不必在作息时段），现在就把这一路的扫跑一遍"), '按钮的短 hint 要在')
   assert.ok(!src.includes('睡着也真扫'), '「睡着也真扫」的说法已撤回，hint 不能再暗示它与定时扫不同')
 })
+
+test('立刻扫回复的回执以「扫到 N 条」为主语，不被 pushed 抢先（2026-12-04）', async () => {
+  // 现场：扫到了、她也醒着被立刻递走，界面只显示「已经递给她了（N 条）」——
+  // 用户最想知道的「扫到几条」没出现，而那个 N 还是**全平台**盒子合计。
+  const src = await readFile(CLIENT, 'utf8')
+  const at = src.indexOf('const scanReplyNow = async')
+  assert.ok(at > 0, '要找得到 scanReplyNow')
+  const seg = src.slice(at, src.indexOf('const scanNowCell', at))
+
+  // ① 主分支必须看 total（扫到几条），不是先看 pushed。
+  assert.match(seg, /else if \(r\.total > 0\)/, '回执主分支要以扫到条数为判据')
+  assert.ok(!/else if \(r\.pushed > 0\)/.test(seg), 'pushed 不能再抢先于「扫到几条」')
+
+  // ② 主语是「扫到 N 条回复」。
+  assert.match(seg, /扫到 \$\{n\} 条回复/, '回执要写「扫到 N 条回复」')
+
+  // ③ 递送数要用这一路的 pushedHere，别用全平台合计 pushed。
+  assert.match(seg, /r\.pushedHere/, '递送条数要取这一路的 pushedHere')
+  assert.ok(!/递给她了（\$\{r\.pushed\}/.test(seg), '不能拿全平台合计当这一路的回执')
+
+  // ④ 三种收尾都要有：递了 / 攒着 / 之前扫过。
+  assert.match(seg, /已经递给她了/, '递出去的收尾要在')
+  assert.match(seg, /先攒着/, '攒着的收尾要在')
+  assert.match(seg, /之前已经扫到过/, '重复扫到的收尾要在')
+})

@@ -338,6 +338,20 @@ test('/reply-scan：扫成功带回条数；关着说清楚', async () => {
     assert.equal(r.json.added, 2)
     assert.equal(r.json.total, 3)
 
+    // 2026-12-04：回执要带「这一路自己递了几条」，不能拿全平台合计。
+    // 现场是「扫到了却只显示已经递给她了」，而那个数还混着别的平台盒子里攒的。
+    const withPush = routeCtx()
+    registerObserve(withPush.ctx, {
+      root,
+      getScheduler: () => ({
+        manualScanReplies: async () => ({ ok: true, total: 3, added: 2, pushed: 7, pushedHere: 2 }),
+      }),
+    })
+    const rp = await postRoute(withPush.routes, '/reply-scan', { platform: 'bili' })
+    assert.equal(rp.json.total, 3, '扫到几条必须原样交回')
+    assert.equal(rp.json.pushed, 7, '全平台合计照旧交回')
+    assert.equal(rp.json.pushedHere, 2, '这一路递出去的条数要单独交回')
+
     const disabled = routeCtx()
     registerObserve(disabled.ctx, { root, getScheduler: () => ({ manualScanReplies: async () => ({ ok: false, why: 'disabled' }) }) })
     const r2 = await postRoute(disabled.routes, '/reply-scan', { platform: 'bili' })
