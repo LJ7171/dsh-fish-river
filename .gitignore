@@ -38,3 +38,6 @@ peek-sessions.mjs
 probe-split.mjs
 
 HANDOFF.md
+
+# 本地提交消息草稿（2026-12-04）
+.git-commit-msg.tmp

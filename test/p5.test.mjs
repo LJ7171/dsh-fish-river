@@ -187,6 +187,57 @@ test('观测台提交的每个顶层键都在 /config 白名单里（防漂移�
   assert.deepEqual(missing, [], `这些键客户端会提交、服务端会 400 挡回来：${missing.join(', ')}`)
 })
 
+test('comment 组里每个子键都要从 /config 回填（2026-12-04：atOwner 漏回填导致「关了没效果」）', async () => {
+  // 现场事实：`atOwner` 只由 /owner 那条异步请求回填，`/config` 加载里漏了它。
+  // 而 useState 的初始值是 true、自动保存是**整表提交**——/owner 还没返回时
+  // 用户改任何别的设置，就会带着 atOwner:true 把刚关掉的 false 覆盖回去，
+  // 表现为「关了 @ 你，发评论照样 @」。
+  //
+  // 这条测试守的是更宽的一层：buildConfig() 里 comment.* 提交的每个子键，
+  // 加载配置那段代码里都必须有一句 setXxx 回填它。漏一个 = 那个开关读回来是默认值。
+  const client = await readFile(CLIENT, 'utf8')
+
+  const start = client.indexOf('const buildConfig = () => ({')
+  assert.ok(start > 0, '找不到 buildConfig()')
+  const end = client.indexOf('\n      })', start)
+  const body = client.slice(start, end)
+
+  // 取出 buildConfig() 里 comment: { ... } 那一段
+  const cStart = body.indexOf('comment: {')
+  assert.ok(cStart > 0, '找不到 buildConfig() 里的 comment 组')
+  const cEnd = body.indexOf('}', cStart)
+  // 子键 → 右值里的 state 变量名。
+  // 三种写法都要认：`atOwner,`（简写）、`enabled: commentOn,`（直接引用）、
+  // `perDay: Number(commentPerDay),`（包了一层 Number）。取最后一个标识符。
+  const pairs = [...body.slice(cStart, cEnd).matchAll(/^ {10}([a-zA-Z]+)(?:: (.+?))?,?$/gm)]
+    .map((m) => {
+      const key = m[1]
+      if (!m[2]) return { key, state: key }
+      const ids = [...String(m[2]).matchAll(/[a-zA-Z_$][\w$]*/g)].map((x) => x[0])
+      return { key, state: ids.length ? ids[ids.length - 1] : key }
+    })
+  assert.ok(pairs.length >= 6, `comment 组只解析出 ${pairs.length} 个子键，缩进可能变了`)
+
+  // 加载配置那段：从第一处 setCommentOn( 起，向后取足够长的一段。
+  // 不能拿 `cfg.comment` 当锚点——它第一次出现是在 setCommentOn 的参数里，
+  // indexOf 会落在 setCommentOn 之后，把这一行本身漏掉。
+  const loadAt = client.indexOf('setCommentOn(')
+  assert.ok(loadAt > 0, '找不到加载配置里的 setCommentOn')
+  const loadSeg = client.slice(loadAt, loadAt + 1500)
+  const setterOf = (stateVar) => {
+    const m = client.match(new RegExp(`const \\[${stateVar}, (set\\w+)\\] = useState`))
+    return m ? m[1] : null
+  }
+
+  const missing = []
+  for (const { key, state: stateVar } of pairs) {
+    const setter = setterOf(stateVar)
+    assert.ok(setter, `找不到 ${key}（state=${stateVar}）的 useState setter`)
+    if (!loadSeg.includes(setter + '(')) missing.push(key)
+  }
+  assert.deepEqual(missing, [], `这些 comment 子键提交了却从不回填，开关读回来会是默认值：${missing.join(', ')}`)
+})
+
 test('白名单仍然挡得住"指向她本人"的键', async () => {
   const root = await mkdtemp(join(tmpdir(), 'fish-p5d-'))
   try {

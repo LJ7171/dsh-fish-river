@@ -1,3 +1,19 @@
+## 0.1.159 — 2026-12-04
+
+- **修「发评论时在最前面 @ 你」关掉没效果**。`lib/client.js` 加载配置那段把 comment 组的
+  `enabled / perDay / replyPerDay / replyToReplies / sticker / scanEveryMin` 都回填了，
+  **唯独漏了 `atOwner`**——它只由 `/owner` 那条异步请求回填。而 `atOwner` 的初始值是
+  `true`、自动保存是**整表提交**：`/owner` 还没返回时用户改任何别的设置，就会带着
+  `atOwner: true` 把刚关掉的 `false` 覆盖回去。用户看到的就是「开关关了，发出去的评论
+  照样 @」。补一行 `setAtOwner(cfg.comment?.atOwner !== false)`。
+  服务端本来就是对的（`mentionPrefix` 判 `atOwner !== false`，`test/owner.test.mjs` 有覆盖），
+  所以这是纯前端回填漏洞。
+- 测试：`test/p5.test.mjs` 新增「comment 组里每个子键都要从 /config 回填」——不再只查顶层
+  键，而是把 `buildConfig()` 里 comment.* 的每个子键映射到它的 useState setters，逐个断言
+  加载配置那一段里有回填。删掉 `setAtOwner` 那一行就会红。顺带用同一套逻辑普查了其它子组
+  （browse/video/sleep/channels 等），没有第二处漏回填。
+- `node --test` 1703 用例（+1），1693 过；10 失败仍是本机环境既有集合。
+
 ## 0.1.158 — 2026-12-03
 
 - **死代码清理**（零依赖临时扫描脚本全仓普查 + 逐个人工核实，脚本用完即删）：
