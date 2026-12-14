@@ -127,6 +127,34 @@ test('页签选中态不许拿正文墨色当底色（2026-10-25 深色主题下
   assert.ok(!/button\.primary\{[^}]*color:#fff/.test(src), '主按钮字色同理')
 })
 
+test('界面重做后的三条约束：卡片分级可用、类名都有样式、令牌不为空（2026-12-04）', async () => {
+  const css = await readFile(join(HERE, '..', 'lib', 'ui', 'section.css'), 'utf8')
+  const js = await readFile(CLIENT, 'utf8')
+
+  // ① 卡片分级必须真的接上：group/groupFull 的 .lead 变体存在，且至少有两处在用。
+  assert.ok(css.includes('.dfish .card.lead{'), '主卡样式要在')
+  assert.ok(css.includes('.dfish .card.tight{'), '紧凑卡样式要在')
+  assert.ok(/group\.lead = /.test(js), 'group.lead 变体要在')
+  const leads = (js.match(/group\.lead\(/g) ?? []).length
+  assert.ok(leads >= 2, `至少有若干页的首卡要用主卡，实际 ${leads} 处`)
+
+  // ② 设计令牌不为空：尺寸得真从变量来，别再散落写死。
+  assert.ok(css.includes('--f-sp-3:'), '间距令牌要在')
+  assert.ok(css.includes('--f-ctl-h:'), '控件高度令牌要在')
+  assert.ok(css.includes('var(--f-ctl-h)'), '控件高度要真的引用令牌')
+
+  // ③ JSX 里用到的每个类名都在 CSS 里有定义——重做期间最容易漏的就是这个
+  //    （ghost / btn 曾经用了 20+ 处却从没定义，一直是空类名）。
+  const used = new Set()
+  for (const m of js.matchAll(/className: '([^']+)'/g)) {
+    for (const c of m[1].split(/\s+/)) if (c) used.add(c)
+  }
+  const styled = new Set()
+  for (const m of css.matchAll(/\.([a-z][\w-]*)/g)) styled.add(m[1])
+  const missing = [...used].filter((c) => c !== 'dfish' && !styled.has(c))
+  assert.deepEqual(missing, [], `这些类名在 JSX 里用了、CSS 里没定义：${missing.join(', ')}`)
+})
+
 test('反馈页：开发者 QQ + 群二维码都自带，不引外链（2026-10-28 用户要求）', async () => {
   const src = await readFile(CLIENT, 'utf8')
   // 二维码必须走插件自己的 /media 路由。群图挂在第三方图床上，图挂了这页就没用了。

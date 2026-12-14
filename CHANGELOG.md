@@ -1,3 +1,49 @@
+## 0.1.162 — 2026-12-04
+
+- **新增本地调试文档** `docs/local-dev.md`：怎么用本地的 deepseek-harness 源码跑起宿主、
+  把本仓库以 `link:` 挂进一个独立 profile、改完代码怎么验证。四条必须踩准的点都写进去了：
+  - `link:` 而非 `file:`——软链让宿主直接读源码目录，改代码不用重装；
+  - profile 的 `dsh.profile.bundles` 里必须自己补 `@deepseek-ai/dsh-web-app`
+    （`plugin init` 只给 `dsh-base`），且**不能用 `--from-default-profile`** 去补——
+    那个参数会整个替换目录，把刚 link 好的插件抹掉；
+  - 宿主源码必须先 build（`node --import tsx/esm scripts/build.ts`），否则报
+    `client bundle not found`，错误信息指向 `lib/client.js` 看着像插件的问题；
+  - 启动是 `--profile <name>`，**不是** `--profile <name> web`（后者报 too many arguments）。
+- 同时记录：`inject` 缺服务会静默跳过整个插件、`DSH_FISH_HOME` 与 profile 无关、
+  调试期别同时开桌面版（单实例租约）、以及仓库里 `check-install.mjs` 的 `PKG_NAME`
+  还是旧名 `dsh-fish` 这件事。
+- 已在真机验证：web 宿主起来、设置页出现「大肥鱼」、12 个页签全部渲染、插件日志写出
+  `===== 启动 0.1.161`。
+
+## 0.1.161 — 2026-12-04
+
+- **设置页界面重做**（`lib/ui/section.css` + `lib/client.js` 的渲染辅助函数）。原有问题：
+  十几块卡片同权、眼睛没有落点；12 个页签挤在灰色胶囊里彼此同权；字号与间距散落在
+  各条规则里（12 / 12.5 / 13px、gap 5 到 14）；小标题全大写（对中文无意义，只制造噪音）。
+  - **设计令牌**：`.dfish` 上定义 `--f-sp-*` / `--f-r-*` / `--f-fs-*` / `--f-ctl-h` /
+    `--f-surface-*`，全文件改用变量。品牌感靠形状与节奏，**不写死颜色**——
+    这文件里已经踩过两次（`.tab.on` 写死 `#fff`、拿品牌色铺底，深浅主题都反过来）。
+  - **页签栏**：去掉胶囊容器，改成贴一条分隔线 + 选中态 2px 底部指示条，窄屏可横向滑动
+    （原来 12 个页签会折成两排）。三条历史断言继续满足（不写死 #fff / 不用品牌色铺底 /
+    选中字色用 `state-business-primary`）。
+  - **卡片分级**：`group` / `groupFull` 增加 `.lead`（首卡：左强调边 + 淡底）与
+    `.tight`（附属信息：紧凑、低存在感）两个变体。**调用形状不变**——测试按
+    `group('标题'` 的字面量定位卡片，所以用附加属性的方式而不是 options 对象。
+    状态 / 作息 / 住所 / 上网 / 记忆 五页的首卡改用 `.lead`。
+  - **状态页读数**：新增 `metricRow`，把「判断漂移」的稳定 / 一致 / 新鲜渲染成大号
+    等宽数字（`tabular-nums`）；样本不足时仍退回人话（「还没攒到判断，测不出来」），
+    不会把句子放大成数字。
+  - **补齐两个从未定义过的类名**：`ghost`（用了 26 处）与 `btn`（5 处）一直是空类名、
+    全靠 `.dfish button` 兜底。现在 `ghost` 是次要动作（取消 / 先等等 / 不用了），
+    `btn` 是卡内确认动作，视觉层次真正分开。另补 `.bar` 进度条容器。
+  - **控件统一**：输入框 / 下拉 / 时间框 / 按钮高度统一 `30px`（原来 26/28/34 混用），
+    圆角与 `focus-visible` 一致；`color-mix` 焦点环带 `@supports` 降级。
+  - 窄屏（<=520px）单列、内边距收一档。
+- 测试：守门组（`client` / `ui` / `p5` / `principle` / `principle-zoom` / `stance` /
+  `copy-removed` / `paths` 等）129 项全绿；全量 `node --test` 1705 用例 1694 过，
+  11 条失败仍是本机环境既有集合（POSIX 路径 / 权限位 / Windows 并发 rename / 计时抖动）。
+- 全部用户可见文案一字未改，12 个页签的名字与顺序未动，原理页两张 SVG 未动。
+
 ## 0.1.160 — 2026-12-04
 
 - **修「立刻扫回复」的回执：扫到了却只显示「已经递给她了（N 条）」**。`lib/client.js`

@@ -7,94 +7,300 @@
  * client.js 的 useStyleOnce() 负责挂 <link>。
  *
  * 变量都是宿主主题的 --dsw-alias-* 系列，深浅色各自动适配。
- * 改样式先跑 test/ui.test.mjs（它扫的是 client.js 的 JSX，不是这里，
- * 但别把类名改了——JSX 里到处引用 .dfish 系）。
+ * 2026-12-04 重做：加一层本地设计令牌（--f-*），尺寸不再散落在每条规则里；
+ * 页签改成底部指示条；卡片分三级；控件高度统一。品牌感靠形状与节奏，
+ * **不写死颜色**——深浅主题都得成立（这文件里踩过两次：.tab.on 写死 #fff、
+ * 用 brand-primary 铺底，都是深浅主题反过来）。
+ *
+ * 改样式先跑 test/ui.test.mjs（它扫的是 client.js 的 JSX 与本文件的几条断言），
+ * 别把 .dfish 系类名改了——JSX 里到处引用。
  */
 
-.dfish{color:var(--dsw-alias-label-primary);display:flex;flex-direction:column;gap:14px}
-.dfish h2{margin:0;font-size:16px;font-weight:500;line-height:24px}
-.dfish .sub{color:var(--dsw-alias-label-tertiary);font-size:12.5px;line-height:19px;margin:0}
-.dfish .card{border:.5px solid var(--dsw-alias-border-l2);border-radius:10px;padding:12px 14px}
-.dfish .card>h3{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--dsw-alias-label-tertiary);text-transform:uppercase}
-.dfish .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px;line-height:19px}
+/* ---------------------------------------------------------------- 设计令牌 */
+.dfish{
+  --f-sp-1:4px; --f-sp-2:8px; --f-sp-3:12px; --f-sp-4:16px; --f-sp-5:24px;
+  --f-r-sm:6px; --f-r-md:10px; --f-r-lg:14px;
+  --f-fs-xs:11.5px; --f-fs-sm:12.5px; --f-fs-md:13px; --f-fs-lg:15px;
+  --f-lh-tight:1.45; --f-lh-body:1.7;
+  --f-ctl-h:30px;
+  --f-accent:var(--dsw-alias-state-business-primary);
+  --f-surface:rgba(128,128,128,.045);
+  --f-surface-2:rgba(128,128,128,.08);
+  --f-surface-3:rgba(128,128,128,.14);
+  --f-hair-color:var(--dsw-alias-border-l2);
+  --f-hair:.5px solid var(--f-hair-color);
+}
+
+.dfish{color:var(--dsw-alias-label-primary);display:flex;flex-direction:column;gap:var(--f-sp-4)}
+.dfish h2{margin:0;font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.dfish .sub{color:var(--dsw-alias-label-tertiary);font-size:var(--f-fs-sm);line-height:var(--f-lh-tight);margin:0}
+
+/* ---------------------------------------------------------------- 卡片 / 分组 */
+/* 三级：默认（card）、置顶主卡（card lead）、紧凑（card tight）。
+   内边距与边框强度随层级变，让每页有视觉落点，而不是十几块同样的白框。 */
+.dfish .card{
+  border:var(--f-hair);
+  border-radius:var(--f-r-md);
+  padding:var(--f-sp-3) var(--f-sp-4);
+  background:transparent;
+  transition:border-color .15s ease;
+}
+.dfish .card:hover{border-color:var(--dsw-alias-border-l3)}
+.dfish .card>h3{
+  margin:0 0 var(--f-sp-2);
+  font-size:var(--f-fs-md);
+  font-weight:600;
+  line-height:var(--f-lh-tight);
+  letter-spacing:0;
+  color:var(--dsw-alias-label-primary);
+}
+/* 置顶主卡：这一页最重要的一块。左侧一条强调边 + 淡底，扫一眼就知道先看哪。 */
+.dfish .card.lead{
+  padding:var(--f-sp-4);
+  background:var(--f-surface);
+  border-left:2px solid var(--f-accent);
+}
+.dfish .card.lead>h3{font-size:var(--f-fs-lg)}
+/* 紧凑卡：附属信息（路径、清单尾项、按钮组），密度高、存在感低。 */
+.dfish .card.tight{padding:var(--f-sp-2) var(--f-sp-3)}
+.dfish .card.tight>h3{font-size:var(--f-fs-xs);font-weight:500;color:var(--dsw-alias-label-tertiary)}
+
+.dfish .kv{display:grid;grid-template-columns:auto 1fr;gap:var(--f-sp-1) 14px;font-size:var(--f-fs-md);line-height:1.5}
 .dfish .kv b{color:var(--dsw-alias-label-tertiary);font-weight:400}
-.dfish ul{margin:0;padding-left:17px;font-size:13px;line-height:20px}
+.dfish ul{margin:0;padding-left:17px;font-size:var(--f-fs-md);line-height:var(--f-lh-body)}
 .dfish li{margin:3px 0}
-.dfish .tag{display:inline-block;padding:0 6px;border-radius:999px;border:.5px solid var(--dsw-alias-border-l2);font-size:11px;color:var(--dsw-alias-label-tertiary);margin-left:6px}
-.dfish pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,inherit);font-family:ui-monospace,Consolas,monospace}
-.dfish .empty{color:var(--dsw-alias-label-tertiary);font-size:13px;margin:0}
-.dfish .dim{color:var(--dsw-alias-label-tertiary);font-size:12px}
-.dfish .err{color:#e5484d;font-size:12.5px;white-space:pre-wrap}
-.dfish .ok{color:#30a46c;font-size:12.5px;white-space:pre-wrap}
-.dfish .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.dfish .form{display:flex;flex-direction:column;gap:9px;font-size:13px}
-.dfish .form label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dfish input[type=number]{width:62px;background:transparent;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;color:var(--dsw-alias-label-primary);font-size:12.5px;height:26px;padding:0 7px;outline:none}
-.dfish input[type=text]{flex:1;min-width:200px;background:transparent;border:.5px solid var(--dsw-alias-border-l2);border-radius:6px;color:var(--dsw-alias-label-primary);font-size:12.5px;height:26px;padding:0 7px;outline:none}
-.dfish button{background:transparent;border:.5px solid var(--dsw-alias-border-l2);border-radius:7px;color:var(--dsw-alias-label-primary);font-size:12.5px;height:28px;padding:0 12px;cursor:pointer}
-.dfish button:hover:not(:disabled){border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary)}
-.dfish button:disabled{opacity:.5;cursor:default}
-.dfish textarea{width:100%;box-sizing:border-box;min-height:66px;resize:vertical;background:transparent;border:.5px solid var(--dsw-alias-border-l2);border-radius:8px;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:20px;padding:8px 10px;outline:none}
-.dfish .said{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:21px;border-left:2px solid var(--dsw-alias-border-l2);padding-left:10px;margin:6px 0}
-.dfish .badge{display:inline-block;min-width:16px;text-align:center;padding:0 5px;border-radius:999px;background:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary-inverted,#fff);font-size:10.5px;line-height:16px;margin-left:6px}
-.dfish .tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:.5px solid var(--dsw-alias-border-l2);border-radius:10px;padding:5px;background:rgba(128,128,128,.06)}
-.dfish .tab{background:transparent;border:.5px solid transparent;border-radius:7px;height:28px;padding:0 11px;font-size:12.5px;color:var(--dsw-alias-label-secondary,var(--dsw-alias-label-tertiary));cursor:pointer}
-.dfish .tab:hover{color:var(--dsw-alias-label-primary);background:rgba(128,128,128,.12)}
-/* 选中态踩过两次坑（2026-10-25 用户真机截图暴露）：
-   ① 最初写死 color:#fff —— 深色主题下白字压白底，整片看不见；
-   ② 改成 brand-primary 当底色 —— 那其实是「正文墨色」（浅色 #0f1115 近黑 / 深色 #f9fafb 近白），
-      于是浅色主题出现黑块、深色主题出现白块，仍然难看。
-   正确做法：底色只用中性的浅罩层，强调靠 state-business-primary 的字色和描边。 */
-.dfish .tab.on{background:rgba(128,128,128,.18);border-color:var(--dsw-alias-border-l3);color:var(--dsw-alias-state-business-primary);font-weight:500}
-.dfish .tab.on:hover{color:var(--dsw-alias-state-business-primary);background:rgba(128,128,128,.24)}
+.dfish .tag{display:inline-block;padding:0 6px;border-radius:999px;border:var(--f-hair);font-size:11px;color:var(--dsw-alias-label-tertiary);margin-left:6px}
+.dfish pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,inherit);font-family:ui-monospace,Consolas,monospace}
+.dfish .empty{color:var(--dsw-alias-label-tertiary);font-size:var(--f-fs-md);margin:0}
+.dfish .dim{color:var(--dsw-alias-label-tertiary);font-size:var(--f-fs-sm)}
+.dfish .err{color:#e5484d;font-size:var(--f-fs-sm);white-space:pre-wrap}
+.dfish .ok{color:#30a46c;font-size:var(--f-fs-sm);white-space:pre-wrap}
+.dfish .row{display:flex;gap:var(--f-sp-2);align-items:center;flex-wrap:wrap}
+
+/* ---------------------------------------------------------------- 表单控件 */
+/* 2026-12-04：高度统一到 --f-ctl-h（原来 26/28/34 混着），圆角与 focus 一致。
+   focus-visible 用 accent 描边：键盘走到哪儿一眼看得见，鼠标点不加外框。 */
+.dfish .form{display:flex;flex-direction:column;gap:var(--f-sp-2);font-size:var(--f-fs-md)}
+.dfish .form label{display:flex;gap:var(--f-sp-2);align-items:center;flex-wrap:wrap}
+.dfish input[type=number],
+.dfish input[type=text],
+.dfish input[type=time],
+.dfish select,
+.dfish button{
+  height:var(--f-ctl-h);
+  box-sizing:border-box;
+  font-size:var(--f-fs-sm);
+  border-radius:var(--f-r-sm);
+  outline:none;
+}
+.dfish input[type=number],
+.dfish input[type=text]{
+  background:transparent;
+  border:var(--f-hair);
+  color:var(--dsw-alias-label-primary);
+  padding:0 var(--f-sp-2);
+}
+.dfish input[type=number]{width:66px}
+.dfish input[type=text]{flex:1;min-width:200px}
+
+.dfish button{
+  background:transparent;
+  border:var(--f-hair);
+  color:var(--dsw-alias-label-primary);
+  padding:0 var(--f-sp-3);
+  cursor:pointer;
+  transition:border-color .15s ease,color .15s ease,background-color .15s ease;
+}
+.dfish button:hover:not(:disabled){border-color:var(--f-accent);color:var(--f-accent)}
+.dfish button:active:not(:disabled){background:var(--f-surface-2)}
+.dfish button:disabled{opacity:.45;cursor:default}
+
+/* 次要按钮（2026-12-04 补：ghost 类名用了 26 处却从没定义过，一直是空类名）。
+   无边框、字色降一级——用在「取消 / 先等等 / 不用了」这类不改变状态的动作用。 */
+.dfish button.ghost{
+  border-color:transparent;
+  color:var(--dsw-alias-label-tertiary);
+  padding:0 var(--f-sp-2);
+}
+.dfish button.ghost:hover:not(:disabled){
+  color:var(--dsw-alias-state-business-primary);
+  background:var(--f-surface-2);
+  border-color:transparent;
+}
+
+/* 主行动按钮（同样是一直没定义的 btn 类名）：用在「可以 / 保存」这类确认动作上。
+   和 .primary 的区别：primary 是页面上唯一的主 CTA，btn 是卡内的一对里靠前那个。 */
+.dfish button.btn{
+  border-color:var(--dsw-alias-border-l3);
+  font-weight:500;
+  padding:0 var(--f-sp-4);
+}
+.dfish button.btn:hover:not(:disabled){
+  border-color:var(--f-accent);
+  color:var(--f-accent);
+  background:var(--f-surface);
+}
+
+/* 键盘焦点：只在这一类元素上加环，鼠标点击不出现。
+   box-shadow 的 color-mix 在旧 WebView 上可能不认——先给一条纯 accent 描边兜底，
+   认 color-mix 的浏览器再用更柔和的那条覆盖。 */
+.dfish input:focus-visible,
+.dfish select:focus-visible,
+.dfish textarea:focus-visible,
+.dfish button:focus-visible{
+  border-color:var(--f-accent);
+  box-shadow:0 0 0 2px var(--f-surface-3);
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)){
+  .dfish input:focus-visible,
+  .dfish select:focus-visible,
+  .dfish textarea:focus-visible,
+  .dfish button:focus-visible{
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--f-accent) 22%, transparent);
+  }
+}
+
+.dfish textarea{
+  width:100%;box-sizing:border-box;min-height:66px;resize:vertical;
+  background:transparent;border:var(--f-hair);border-radius:var(--f-r-sm);
+  color:var(--dsw-alias-label-primary);
+  font:inherit;font-size:var(--f-fs-md);line-height:1.6;padding:var(--f-sp-2) 10px;outline:none;
+}
+.dfish .said{white-space:pre-wrap;word-break:break-word;font-size:var(--f-fs-md);line-height:1.65;border-left:2px solid var(--f-hair-color);padding-left:10px;margin:6px 0}
+.dfish .badge{display:inline-block;min-width:16px;text-align:center;padding:0 5px;border-radius:999px;background:var(--f-accent);color:var(--dsw-alias-label-primary-inverted,#fff);font-size:10.5px;line-height:16px;margin-left:6px}
+
+/* ---------------------------------------------------------------- 页签（底部指示条） */
+/* 2026-12-04 重做：原来是带边框的灰色胶囊容器，12 个页签挤成两排、彼此同权。
+   现在贴一条分隔线、选中态用 2px 指示条，窄屏可横向滚动。
+   三条历史约束继续满足（test/ui.test.mjs 钉着）：
+     不许写死 #fff / 不许拿 brand-primary 铺底 / 选中字色用 state-business-primary。 */
+.dfish .tabs{
+  display:flex;
+  align-items:stretch;
+  gap:var(--f-sp-1);
+  border-bottom:var(--f-hair);
+  padding:0;
+  margin:0 0 var(--f-sp-1);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.dfish .tabs::-webkit-scrollbar{display:none}
+.dfish .tab{
+  position:relative;
+  flex:0 0 auto;
+  height:34px;
+  padding:0 var(--f-sp-3);
+  border:0;
+  border-radius:0;
+  background:transparent;
+  font-size:var(--f-fs-md);
+  color:var(--dsw-alias-label-tertiary);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color .15s ease;
+}
+.dfish .tab:hover{color:var(--dsw-alias-label-primary);background:transparent}
+.dfish .tab.on{background:transparent;color:var(--dsw-alias-state-business-primary);font-weight:600}
+.dfish .tab.on:hover{color:var(--dsw-alias-state-business-primary);background:transparent}
+/* 指示条：选中时从下方长出来，宽度跟文字走。 */
+.dfish .tab.on::after{
+  content:'';
+  position:absolute;
+  left:var(--f-sp-3);
+  right:var(--f-sp-3);
+  bottom:-.5px;
+  height:2px;
+  border-radius:2px 2px 0 0;
+  background:var(--f-accent);
+}
 .dfish .tabs .grow{flex:1}
-.dfish .tabhint{font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-tertiary);margin:-6px 0 0}
-.dfish .page{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
+.dfish .tabhint{font-size:var(--f-fs-xs);line-height:1.4;color:var(--dsw-alias-label-tertiary);margin:0}
+
+/* ---------------------------------------------------------------- 页面网格 */
+.dfish .page{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--f-sp-3);align-items:start}
 .dfish .page>.card{min-width:0}
 .dfish .card.full{grid-column:1 / -1}
-.dfish .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px}
-.dfish .fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dfish .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--f-sp-3) 18px}
+.dfish .fld{display:flex;flex-direction:column;gap:var(--f-sp-1);min-width:0}
 .dfish .fl{display:flex;flex-direction:column;gap:2px}
-.dfish .flabel{font-size:13px;line-height:19px}
-.dfish .fhint{font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-tertiary)}
-.dfish .hint{font-size:11.5px;line-height:17px;color:var(--dsw-alias-label-tertiary);margin:0}
-.dfish .warn{font-size:12px;line-height:18px;color:#b8860b;margin:6px 0}
+.dfish .flabel{font-size:var(--f-fs-md);line-height:1.5}
+.dfish .fhint{font-size:var(--f-fs-xs);line-height:1.45;color:var(--dsw-alias-label-tertiary)}
+.dfish .hint{font-size:var(--f-fs-xs);line-height:1.5;color:var(--dsw-alias-label-tertiary);margin:0}
+.dfish .warn{font-size:12px;line-height:1.5;color:#b8860b;margin:6px 0}
+
 /* 下拉框（2026-10-25 用户真机反馈：暗色下「只有一个白条」，字全看不见）。
    根因：select 背景写的是 transparent，原生控件在深色主题里会用 UA 白底绘制，
    而字色是 label-primary（深色主题下接近白）——白底白字。option 弹层同理。
    修法：底色改成主题的不透明层色，option 显式给同一组底色/字色，
    color-scheme 继承 <html> 上宿主设的 dark/light（原生弹层跟着切换）。 */
-.dfish select{height:28px;border:.5px solid var(--dsw-alias-border-l2);border-radius:7px;background-color:var(--dsw-alias-bg-layer-1,Field);color:var(--dsw-alias-label-primary,CanvasText);color-scheme:inherit;font-size:12.5px;padding:0 8px;outline:none;cursor:pointer;max-width:240px}
+.dfish select{background-color:var(--dsw-alias-bg-layer-1,Field);color:var(--dsw-alias-label-primary,CanvasText);color-scheme:inherit;border:var(--f-hair);padding:0 var(--f-sp-2);outline:none;cursor:pointer;max-width:240px}
 .dfish select option{background-color:var(--dsw-alias-bg-layer-1,Field);color:var(--dsw-alias-label-primary,CanvasText)}
-.dfish input[type=time]{height:28px;border:.5px solid var(--dsw-alias-border-l2);border-radius:7px;background-color:var(--dsw-alias-bg-layer-1,Field);color:var(--dsw-alias-label-primary,CanvasText);color-scheme:inherit;font-size:12.5px;padding:0 6px;outline:none}
-.dfish .step{width:26px;height:26px;padding:0;border-radius:6px;font-size:14px;line-height:1}
+.dfish input[type=time]{background-color:var(--dsw-alias-bg-layer-1,Field);color:var(--dsw-alias-label-primary,CanvasText);color-scheme:inherit;border:var(--f-hair);padding:0 6px;outline:none}
+.dfish .step{width:26px;height:26px;padding:0;border-radius:var(--f-r-sm);font-size:14px;line-height:1}
+
+/* ---------------------------------------------------------------- 指标读数 */
+/* 「名称 — 值」行（原 rowTip 的内联 style 搬到类上，2026-12-04）。
+   行名固定宽度对齐（84px 由 JSX 给，test/client.test.mjs 按它找行名）。 */
+.dfish .rowtip{
+  display:flex;
+  gap:var(--f-sp-2);
+  align-items:baseline;
+  font-size:var(--f-fs-md);
+  line-height:1.5;
+  margin-bottom:5px;
+}
+.dfish .rowname{opacity:.65;flex:0 0 auto}
+.dfish .rowval{flex:1;min-width:0}
+
+/* 状态页那几个体检值：数字用等宽数字对齐，读起来像仪表而不是散文。
+   行结构由 JSX 决定（rowTip / metricRow），这里只管观感。 */
+.dfish .metric{display:inline-flex;align-items:baseline;gap:6px}
+.dfish .metric .num{font-size:var(--f-fs-lg);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.dfish .metric .unit{font-size:var(--f-fs-xs);color:var(--dsw-alias-label-tertiary)}
+
+/* ---------------------------------------------------------------- 杂项 */
 /* 日记翻页条（2026-10-26）：日期多于一天才出现，一行放得下三个元素就够。 */
-.dfish .pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
-.dfish .pager button{height:24px;padding:0 10px;font-size:12px;border-radius:6px}
+.dfish .pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 var(--f-sp-2)}
+.dfish .pager button{height:24px;padding:0 10px;font-size:12px;border-radius:var(--f-r-sm)}
 .dfish .pager .dim{font-size:12px;font-variant-numeric:tabular-nums}
-.dfish .sw{position:relative;width:40px;height:22px;padding:0;border-radius:999px;border:.5px solid var(--dsw-alias-border-l2);background:rgba(128,128,128,.18);cursor:pointer;transition:background .15s}
+.dfish .sw{position:relative;width:40px;height:22px;padding:0;border-radius:999px;border:var(--f-hair);background:var(--f-surface-2);cursor:pointer;transition:background .15s}
 .dfish .sw .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
-.dfish .sw.on{background:var(--dsw-alias-state-business-primary);border-color:var(--dsw-alias-state-business-primary)}
+.dfish .sw.on{background:var(--f-accent);border-color:var(--f-accent)}
 .dfish .sw.on .knob{left:20px}
-.dfish .savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px}
-.dfish button.primary{background:var(--dsw-alias-state-business-primary);border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary-inverted,#fff)}
+.dfish .savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:var(--f-sp-1)}
+.dfish button.primary{background:var(--f-accent);border-color:var(--f-accent);color:var(--dsw-alias-label-primary-inverted,#fff)}
 .dfish button.primary:hover:not(:disabled){opacity:.9;color:var(--dsw-alias-label-primary-inverted,#fff)}
+
 /* GitHub 链接（2026-10-25 用户要求）：商标小图 + 文字，点开新窗口。
    用 inline-flex 让 icon 和文字基线对齐；hover 只换颜色不动位置。 */
-.dfish .ghlink{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary);text-decoration:none;border-radius:6px;padding:2px 4px;margin-left:-4px}
-.dfish .ghlink:hover{color:var(--dsw-alias-state-business-primary);background:rgba(128,128,128,.1)}
+.dfish .ghlink{display:inline-flex;align-items:center;gap:6px;font-size:var(--f-fs-md);line-height:1.5;color:var(--dsw-alias-label-primary);text-decoration:none;border-radius:var(--f-r-sm);padding:2px 4px;margin-left:-4px}
+.dfish .ghlink:hover{color:var(--f-accent);background:var(--f-surface-2)}
 .dfish .ghlink svg{flex:0 0 auto}
+
 /* 常见问题解答按钮（2026-10-28 用户要求）：点开就地展开，不在设置页里铺满。
    2026-10-28 晚（用户 m00416「点了没有反应」）：原本是 `<a target="_blank">` 开新窗口，
    但宿主的信任栅栏只认 App 登录 cookie，新标签页一律 403 —— 换成 button + 面板。 */
-.dfish .faq-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);font-size:13.5px;text-decoration:none;background:transparent;cursor:pointer}
-.dfish .faq-btn:hover{background:rgba(128,128,128,.12);color:var(--dsw-alias-label-primary)}
+.dfish .faq-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 var(--f-sp-4);border-radius:var(--f-r-md);border:var(--f-hair);color:var(--dsw-alias-label-primary);font-size:13.5px;text-decoration:none;background:transparent;cursor:pointer}
+.dfish .faq-btn:hover{background:var(--f-surface-3);color:var(--dsw-alias-label-primary)}
 .dfish .faq-btn .arrow{opacity:.6;font-size:12px}
-.dfish .faq-panel{margin-top:10px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:10px;background:rgba(128,128,128,.04);overflow:hidden}
-.dfish .faq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:0.5px solid var(--dsw-alias-border-l2)}
-.dfish .faq-head button{height:24px;padding:0 10px;font-size:12px;border-radius:6px}
-.dfish .faq-body{max-height:52vh;overflow:auto;padding:4px 12px 12px}
-.dfish .faq-qa{padding:10px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}
+.dfish .faq-panel{margin-top:10px;border:var(--f-hair);border-radius:var(--f-r-md);background:var(--f-surface);overflow:hidden}
+.dfish .faq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:var(--f-sp-2) var(--f-sp-3);border-bottom:var(--f-hair)}
+.dfish .faq-head button{height:24px;padding:0 10px;font-size:12px;border-radius:var(--f-r-sm)}
+.dfish .faq-body{max-height:52vh;overflow:auto;padding:var(--f-sp-1) var(--f-sp-3) var(--f-sp-3)}
+.dfish .faq-qa{padding:10px 0;border-bottom:var(--f-hair)}
 .dfish .faq-qa:last-child{border-bottom:0}
-.dfish .faq-q{font-size:13.5px;font-weight:600;line-height:1.7}
-.dfish .faq-a{margin:6px 0 0;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary)}
+.dfish .faq-q{font-size:13.5px;font-weight:600;line-height:1.6}
+.dfish .faq-a{margin:6px 0 0;font-size:var(--f-fs-md);line-height:var(--f-lh-body);color:var(--dsw-alias-label-secondary)}
+
+/* 进度条容器（内联样式给宽度与底色，这里只兜住子元素的圆角与溢出）。 */
+.dfish .bar{overflow:hidden;border-radius:999px;background:var(--f-surface-2)}
+.dfish .bar>*{height:100%;border-radius:999px;background:var(--f-accent);transition:width .25s ease}
+
+/* 窄屏（约 360px）：页面单列，卡片内边距收一档，页签仍可横向滑。 */
+@media (max-width:520px){
+  .dfish .page{grid-template-columns:1fr}
+  .dfish .card{padding:var(--f-sp-3)}
+  .dfish .card.lead{padding:var(--f-sp-3)}
+  .dfish .grid2{grid-template-columns:1fr}
+  .dfish input[type=text]{min-width:0}
+}
