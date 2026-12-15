@@ -366,7 +366,7 @@ test('贴吧同样只回自己那一层，主人号也可以发', async () => {
     const off = await tiebaSpeakOnce({ root, api, kind: 'reply', id: 'tid1', parentId: 'p1', text: '回楼', dateKey: dk })
     assert.equal(off.ok, false)
     assert.match(off.note, /不方便/)
-    assert.match(off.note, /她自己的贴吧号/)
+    assert.match(off.note, /你自己的贴吧号/)
   })
 })
 
@@ -621,7 +621,7 @@ test('身份文档只写真正打开的平台，并写清是谁的号', () => {
   assert.match(doc, /zhihu_speak/)
   assert.match(doc, /tieba_speak/)
   assert.match(doc, /重要的人的知乎号/)
-  assert.match(doc, /她自己的贴吧号/)
+  assert.match(doc, /你自己的贴吧号/)
   // 身份文档里知乎那段要和工具说明同一个规矩：能回今天点开过的回答下面的一条主楼。
   assert.match(doc, /回那下面的一条主楼/)
   assert.doesNotMatch(doc, /bili_speak/)
@@ -695,7 +695,7 @@ test('贴吧楼中楼拒绝不在自己那层下面的回复', async () => {
     assert.equal(posted[1].fid, '276')
     const heard = await tiebaSpeakOnce({ root, api, kind: 'reply', id: 'tid1', parentId: 'mine', text: '再说一句', dateKey: dk })
     assert.equal(heard.ok, true, heard.note)
-    assert.match(heard.note, /她自己的贴吧号/)
+    assert.match(heard.note, /你自己的贴吧号/)
   })
 })
 

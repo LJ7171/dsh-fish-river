@@ -467,7 +467,7 @@ test('素材开头按「这个号是谁的」说（不再用旧的家门号 / �
     desc: '', tags: [], comments: [], danmaku: [], pubdate: null,
   })
   const out = renderMaterial([pack(1)], { config: { bili: { owner: 'her' } } })
-  assert.match(out, /这是用她自己的B 站号看到的/)
+  assert.match(out, /这是用你自己的B 站号看到的/)
   const out2 = renderMaterial([pack(1)], { config: { bili: { owner: 'owner' } } })
   assert.match(out2, /这是用那个重要的人的B 站号看到的，不是你经历的/)
 })

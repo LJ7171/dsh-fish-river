@@ -35,7 +35,8 @@ test('知乎说话回执用所选槽的 owner，不读全局 owner', async () =>
       text: '',
       config: normalizeConfig({ zhihu: { owner: 'owner' } }),
     })
-    assert.match(r.note, /她自己的知乎号/)
+    assert.match(r.note, /你自己的知乎号/)
+    assert.doesNotMatch(r.note, /她自己/)
     assert.doesNotMatch(r.note, /重要的人的知乎号/)
   } finally {
     await rm(root, { recursive: true, force: true })
@@ -68,7 +69,8 @@ test('zhihu_look 列表按当前槽 owner 写，不读全局 owner', async () =>
     },
   })
   assert.equal(r.ok, true)
-  assert.match(r.text, /她自己的知乎号/)
+  assert.match(r.text, /你自己的知乎号/)
+  assert.doesNotMatch(r.text, /她自己/)
   assert.match(r.text, /你最近看过的/)
   assert.doesNotMatch(r.text, /重要的人最近看过的/)
 })
@@ -79,7 +81,7 @@ test('只有一个可用贴吧槽时，不写 account 也按那个槽认人', as
   try {
     await writeTiebaAuth(root, { cookie: 'BDUSS=only-b', account: { name: '乙' }, slot: 'b', owner: 'her' })
     const r = await tiebaSpeakOnce({ root, text: '', config: normalizeConfig({ tieba: { owner: 'owner' } }) })
-    assert.match(r.note, /她自己的贴吧号/)
+    assert.match(r.note, /你自己的贴吧号/)
     assert.doesNotMatch(r.note, /重要的人的贴吧号/)
   } finally {
     await rm(root, { recursive: true, force: true })

@@ -48,7 +48,7 @@ test('私聊场景句先判重要的人，再判近人，最后才是陌生人',
   assert.equal(occasionLine(resolveOccasion({ channel: 'bili', kind: 'dm', isOwner: true })), '这是B站上，跟重要的人单独说话。')
   assert.equal(occasionLine(resolveOccasion({ channel: 'douyin', kind: 'dm', isOwner: true })), '这是抖音上，跟重要的人单独说话。')
   assert.equal(occasionLine(resolveOccasion({ channel: 'qq', kind: 'dm', isOwner: true })), '这是QQ上，跟重要的人单独说话。')
-  assert.equal(occasionLine(resolveOccasion({ channel: 'bili', kind: 'dm', personId: 'u_200', config: cfg() })), '这是B站上，是离她近的人。')
+  assert.equal(occasionLine(resolveOccasion({ channel: 'bili', kind: 'dm', personId: 'u_200', config: cfg() })), '这是B站上，是离你近的人。')
   assert.equal(occasionLine(resolveOccasion({ channel: 'bili', kind: 'dm', personId: 'u_9', config: cfg() })), '这是B站上的陌生人私聊。')
   assert.equal(occasionLine(resolveOccasion({ channel: 'qq', kind: 'group' })), '这是QQ群里的。')
   assert.equal(occasionLine(resolveOccasion({ channel: 'bili', kind: 'comment' })), '这是B站评论里别人的话。')
@@ -93,7 +93,7 @@ test('老事件带 accountOf/bond 仍能读；新事件不写 accountOf', () => 
 
 test('素材措辞按各平台的 owner，不再用旧场合句', () => {
   const zh = renderZhihu([{ kind: 'hot', title: '热榜一' }], { zhihu: { owner: 'her' } })
-  assert.match(zh, /^（这是用她自己的知乎号看到的。）/)
+  assert.match(zh, /^（这是用你自己的知乎号看到的。）/)
   const bili = renderBili([{
     video: { bvid: 'BV1', title: '一条', owner: { name: '甲' }, duration: 60, tname: 'x' },
     desc: '', tags: [], comments: [], danmaku: [], pubdate: null,

@@ -450,10 +450,10 @@ test('bili_speak 成功回执要带「用的是谁的号」，别让正文里的
     const out = def.output.render({}, {
       ok: true,
       said: '@放空心绪 我也说一句',
-      note: '（这次用的是她自己的B 站号。）',
+      note: '（这次用的是你自己的B 站号。）',
     })
     assert.match(out[0].text, /^说出去了：「@放空心绪 我也说一句」/)
-    assert.match(out[0].text, /她自己的B 站号/)
+    assert.match(out[0].text, /你自己的B 站号/)
     assert.doesNotMatch(out[0].text, /^没说/)
   })
 })
